@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No Man’s Sky galaxy log</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1526;--row:#16213a;--ink:#e8eefc;--dim:#9fb0d0;--Normal:#38d6e0;--Lush:#5fdc6b;--Harsh:#ff6b61;--Empty:#6c9dff}
+body{margin:0 auto;max-width:860px;padding:0 16px 40px;background:var(--bg);color:var(--ink);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1;border-bottom:1px solid #33436a}
+h1{margin:0 0 8px;font-size:1.5rem}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--row);border:1px solid #3b4c75;border-radius:4px;padding:5px 8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.g{display:grid;grid-template-columns:auto 3.2ch 1fr 10em;gap:4px 10px;align-items:center;padding:8px 10px;margin-top:4px;background:var(--row);border-left:6px solid var(--c)}
+.g[hidden]{display:none}
+.g input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}
+.n{color:var(--dim);text-align:right}
+.t{color:var(--c)}
+textarea{grid-column:3/-1;width:100%;box-sizing:border-box;min-height:2.3em;resize:vertical;background:var(--bg)}
+#msg{color:#ffb35c;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Galaxy log: <span id="count"></span> of 256 visited</h1>
+<div class="bar">
+<input id="q" type="search" placeholder="Search name, number or note" aria-label="Search">
+<select id="type" aria-label="Type"><option value="">All types</option><option>Normal</option><option>Lush</option><option>Harsh</option><option>Empty</option></select>
+<select id="seen" aria-label="Visited"><option value="">Visited and not</option><option value="1">Visited</option><option value="0">Not visited</option></select>
+<button id="exp">Save backup</button>
+<button id="imp">Restore backup</button>
+<input id="file" type="file" accept=".json" hidden>
+</div>
+<div id="msg" role="status"></div>
+</header>
+<main id="list"></main>
+<script>
+const names=`Euclid,Hilbert Dimension,Calypso,Hesperius Dimension,Hyades,Ickjamatew,Budullangr,Kikolgallr,Eltiensleen,Eissentam,Elkupalos,Aptarkaba,Ontiniangp,Odiwagiri,Ogtialabi,Muhacksonto,Hitonskyer,Rerasmutul,Isdoraijung,Doctinawyra,Loychazinq,Zukasizawa,Ekwathore,Yeberhahne,Twerbetek,Sivarates,Eajerandal,Aldukesci,Wotyarogii,Sudzerbal,Maupenzhay,Sugueziume,Brogoweldian,Ehbogdenbu,Ijsenufryos,Nipikulha,Autsurabin,Lusontrygiamh,Rewmanawa,Ethiophodhe,Urastrykle,Xobeurindj,Oniijialdu,Wucetosucc,Ebyeloof,Odyavanta,Milekistri,Waferganh,Agnusopwit,Teyaypilny,Zalienkosm,Ladgudiraf,Mushonponte,Amsentisz,Fladiselm,Laanawemb,Ilkerloor,Davanossi,Ploehrliou,Corpinyaya,Leckandmeram,Quulngais,Nokokipsechl,Rinblodesa,Loydporpen,Ibtrevskip,Elkowaldb,Heholhofsko,Yebrilowisod,Husalvangewi,Ovna'uesed,Bahibusey,Nuybeliaure,Doshawchuc,Ruckinarkh,Thorettac,Nuponoparau,Moglaschil,Uiweupose,Nasmilete,Ekdaluskin,Hakapanasy,Dimonimba,Cajaccari,Olonerovo,Umlanswick,Henayliszm,Utzenmate,Umirpaiya,Paholiang,Iaereznika,Yudukagath,Boealalosnj,Yaevarcko,Coellosipp,Wayndohalou,Smoduraykl,Apmaneessu,Hicanpaav,Akvasanta,Tuychelisaor,Rivskimbe,Daksanquix,Kissonlin,Aediabiel,Ulosaginyik,Roclaytonycar,Kichiaroa,Irceauffey,Nudquathsenfe,Getaizakaal,Hansolmien,Bloytisagra,Ladsenlay,Luyugoslasr,Ubredhatk,Cidoniana,Jasinessa,Torweierf,Saffneckm,Thnistner,Dotusingg,Luleukous,Jelmandan,Otimanaso,Enjaxusanto,Sezviktorew,Zikehpm,Bephembah,Broomerrai,Meximicka,Venessika,Gaiteseling,Zosakasiro,Drajayanes,Ooibekuar,Urckiansi,Dozivadido,Emiekereks,Meykinunukur,Kimycuristh,Roansfien,Isgarmeso,Daitibeli,Gucuttarik,Enlaythie,Drewweste,Akbulkabi,Homskiw,Zavainlani,Jewijkmas,Itlhotagra,Podalicess,Hiviusauer,Halsebenk,Puikitoac,Gaybakuaria,Grbodubhe,Rycempler,Indjalala,Fontenikk,Pasycihelwhee,Ikbaksmit,Telicianses,Oyleyzhan,Uagerosat,Impoxectin,Twoodmand,Hilfsesorbs,Ezdaranit,Wiensanshe,Ewheelonc,Litzmantufa,Emarmatosi,Mufimbomacvi,Wongquarum,Hapirajua,Igbinduina,Wepaitvas,Sthatigudi,Yekathsebehn,Ebedeagurst,Nolisonia,Ulexovitab,Iodhinxois,Irroswitzs,Bifredait,Beiraghedwe,Yeonatlak,Cugnatachh,Nozoryenki,Ebralduri,Evcickcandj,Ziybosswin,Heperclait,Sugiuniam,Aaseertush,Uglyestemaa,Horeroedsh,Drundemiso,Ityanianat,Purneyrine,Dokiessmat,Nupiacheh,Dihewsonj,Rudrailhik,Tweretnort,Snatreetze,Iwundaracos,Digarlewena,Erquagsta,Logovoloin,Boyaghosganh,Kuolungau,Pehneldept,Yevettiiqidcon,Sahliacabru,Noggalterpor,Chmageaki,Veticueca,Vittesbursul,Nootanore,Innebdjerah,Kisvarcini,Cuzcogipper,Pamanhermonsu,Brotoghek,Mibittara,Huruahili,Raldwicarn,Ezdartlic,Badesclema,Isenkeyan,Iadoitesu,Yagrovoisi,Ewcomechio,Inunnunnoda,Dischiutun,Yuwarugha,Ialmendra,Reponudrle,Rinjanagrbo,Zeziceloh,Oeileutasc,Zicniijinis,Dugnowarilda,Neuxoisan,Ilmenhorn,Rukwatsuku,Nepitzaspru,Chcehoemig,Haffneyrin,Uliciawai,Tuhgrespod,Iousongola,Odyalutai`.split(",");
+const colors={Normal:"cyan",Lush:"green",Harsh:"red",Empty:"blue"};
+// Types repeat every 20 galaxies
+const typeOf=n=>({3:"Harsh",15:"Harsh",7:"Empty",12:"Empty",10:"Lush",19:"Lush"})[n%20]||"Normal";
+const KEY="nms-galaxy-log-v1",$=id=>document.getElementById(id);
+let data={},canSave=true;
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){canSave=false;$("msg").textContent="Saved data couldn’t be read, so changes won’t be saved in this browser."}
+function save(){
+  if(!canSave)return;
+  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$("msg").textContent="Couldn’t save. Use Save backup to keep your changes."}
+}
+const rows=names.map((name,i)=>{
+  const n=i+1,t=typeOf(n),el=document.createElement("div");
+  el.className="g";el.style.setProperty("--c",`var(--${t})`);
+  el.innerHTML=`<input type="checkbox" aria-label="Visited ${name}"><span class="n">${n}</span><strong>${name}</strong><span class="t">${t} (${colors[t]})</span><textarea rows="1" placeholder="Notes" aria-label="Notes for ${name}"></textarea>`;
+  const box=el.querySelector("input"),note=el.querySelector("textarea");
+  const update=()=>{data[n]={v:box.checked,note:note.value};save();count()};
+  box.onchange=update;note.oninput=update;
+  $("list").append(el);
+  return{n,name,t,el,box,note};
+});
+function count(){$("count").textContent=rows.filter(r=>r.box.checked).length}
+function load(){rows.forEach(r=>{r.box.checked=!!data[r.n]?.v;r.note.value=data[r.n]?.note||""});count()}
+function filter(){
+  const q=$("q").value.trim().toLowerCase(),t=$("type").value,s=$("seen").value;
+  rows.forEach(r=>r.el.hidden=!((!q||`${r.n} ${r.name} ${r.note.value}`.toLowerCase().includes(q))&&(!t||r.t===t)&&(!s||r.box.checked===(s==="1"))));
+}
+["q","type","seen"].forEach(id=>$(id).oninput=filter);
+$("exp").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+  a.download="nms-galaxy-backup.json";a.click();
+};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||typeof d!=="object"||Array.isArray(d))throw 0;
+    data=d;canSave=true;load();filter();$("msg").textContent="Backup restored.";save();
+  }catch(x){$("msg").textContent="That file isn’t a galaxy log backup."}
+  e.target.value="";
+};
+load();
+</script>
+</body>
+</html>
