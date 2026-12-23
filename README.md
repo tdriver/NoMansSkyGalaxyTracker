@@ -1,4 +1,4 @@
-** No Man's Sky Galaxy Tracker
+## No Man's Sky Galaxy Tracker
 
 I had Claude write a simple HTML file that allows tracking of galaxies you visit in No Man's Sky.
 
