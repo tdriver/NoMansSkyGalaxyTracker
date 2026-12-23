@@ -1,4 +1,5 @@
 ** No Man's Sky Galaxy Tracker
+
 I had Claude write a simple HTML file that allows tracking of galaxies you visit in No Man's Sky.
 
 It lists the galaxies in order, with check boxes next to each, and an area for notes. It colors the galaxies based on their type as well.  You can
